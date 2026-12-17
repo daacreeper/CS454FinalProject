@@ -176,34 +176,25 @@ def cannyedgedetector(img):
 
     return edge_analysis(gNH, gNL)
 
-# ==========================================
+
 # Load Image
-# ==========================================
 
 img = cv.imread('cars/general/161_6106.JPG', cv.IMREAD_GRAYSCALE)
 
-# ==========================================
 # Preprocessing
-# ==========================================
 
 blurred = cv.GaussianBlur(img, (0, 0), 5)
 
-# ==========================================
 # Canny Edge Detection
-# ==========================================
 
 canny = cannyedgedetector(blurred)
 
-# ==========================================
 # Local Otsu Thresholding
-# ==========================================
 
 threshold = otsus_method(img)
 binary_image = (img > threshold).astype(np.uint8) * 255
 
-# ==========================================
 # Morphological Opening
-# ==========================================
 
 kernel = np.array([
     [1, 1, 1, 1, 1, 1, 1],
@@ -217,23 +208,16 @@ kernel = np.array([
 
 mask = cv.morphologyEx(binary_image, cv.MORPH_CLOSE, kernel)
 
-# ==========================================
 # Gaussian High Pass Filter
-# ==========================================
 
 hp_filtered_img = gaussian_hp(img)
 hp8bit = hp_filtered_img.astype(np.uint8)
 
-# ==========================================
 # Combine Two Filters 
-# ==========================================
 
 combined = cv.bitwise_or(hp8bit, canny)
 
-
-# ==========================================
 # Display Results
-# ==========================================
 
 plt.subplot(2, 3, 1)
 plt.imshow(img, cmap='gray')
