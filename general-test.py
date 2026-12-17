@@ -2,8 +2,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 import cv2 as cv
-import glob
-import os
+
 
 def gaussian_hp(img):
 
@@ -241,4 +240,5 @@ plt.imshow(combined, cmap='gray')
 plt.axis('off')
 plt.title("Combined Image")
 
+plt.savefig('test.png')
 plt.show()
