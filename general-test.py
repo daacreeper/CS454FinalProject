@@ -2,6 +2,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 import cv2 as cv
+import glob
+import os
 
 
 def gaussian_hp(img):
@@ -215,8 +217,99 @@ hp8bit = hp_filtered_img.astype(np.uint8)
 # Combine Two Filters 
 
 combined = cv.bitwise_or(hp8bit, canny)
+"""
+def process_img(img):
+
+    # Preprocessing
+
+    blurred = cv.GaussianBlur(img, (0, 0), 5)
+
+    # Canny Edge Detection
+   
+    canny = cannyedgedetector(blurred)
+
+    # Local Otsu Thresholding
+   
+    threshold = otsus_method(img)
+    binary_image = (img > threshold).astype(np.uint8) * 255
+
+    # Morphological Opening
+   
+    kernel = np.array([
+        [1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1]
+    ], dtype=np.uint8)
+
+    mask = cv.morphologyEx(binary_image, cv.MORPH_CLOSE, kernel)
+
+    # Gaussian High Pass Filter
+
+    hp_filtered_img = gaussian_hp(img)
+    hp8bit = hp_filtered_img.astype(np.uint8)
+
+    # Combine Two Filters 
+   
+    combined = cv.bitwise_or(hp8bit, canny)
+ 
+    # Save Results
+
+    fig, axes = plt.subplots(2, 3, figsize=(12, 8))
+
+    axes[0, 0].imshow(img, cmap='gray')
+    axes[0, 0].set_title("Original Image")
+    axes[0, 1].imshow(canny, cmap='gray')
+    axes[0, 1].set_title("Edge Detected Image")
+    axes[0, 2].imshow(mask, cmap='gray')
+    axes[0, 2].set_title("Filled in Regions")
+    axes[1, 0].imshow(hp_filtered_img, cmap='gray')
+    axes[1, 0].set_title("High Pass Filtered Image")
+    axes[1, 1].imshow(combined, cmap='gray')
+    axes[1, 1].set_title("Combined Image")
+
+    # Hide unused subplot
+    axes[1, 2].axis('off')
+
+    for ax in axes.flat:
+        ax.axis('off')
+
+
+    #plt.show()
+
+    # Save image if neccesary
+    #plt.savefig("test.png")
+    return fig
+
+
 
 # Display Results
+
+image_paths = glob.glob("cars/general/*.JPG")
+
+# Process each image
+for image_path in image_paths:
+
+    # Load image
+    img = cv.imread(image_path, cv.IMREAD_GRAYSCALE)
+
+    if img is None:
+        print("Could not load:", image_path)
+        continue
+
+    processed = process_img(img)
+
+    filename = os.path.basename(image_path)
+    processed.savefig(f"cars/general_processed/{filename[:-4]}_results.JPG",        
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    plt.close(processed)
+"""
 
 plt.subplot(2, 3, 1)
 plt.imshow(img, cmap='gray')
