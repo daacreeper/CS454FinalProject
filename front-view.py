@@ -2,6 +2,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
 import cv2 as cv
+import glob
+import os
 
 def gaussian_hp(img):
 
@@ -174,90 +176,106 @@ def cannyedgedetector(img):
 
     return edge_analysis(gNH, gNL)
 
+def process_img(img):
 
-# ==========================================
-# Load Image
-# ==========================================
+    # ==========================================
+    # Preprocessing
+    # ==========================================
 
-img = cv.imread(
-    'cars/front view/120_2072.JPG', cv.IMREAD_GRAYSCALE
-)
+    blurred = cv.GaussianBlur(img, (0, 0), 5)
 
-# ==========================================
-# Preprocessing
-# ==========================================
+    # ==========================================
+    # Canny Edge Detection
+    # ==========================================
 
-blurred = cv.GaussianBlur(img, (0, 0), 5)
+    canny = cannyedgedetector(blurred)
 
-# ==========================================
-# Canny Edge Detection
-# ==========================================
+    # ==========================================
+    # Local Otsu Thresholding
+    # ==========================================
 
-canny = cannyedgedetector(blurred)
+    threshold = otsus_method(img)
+    binary_image = (img > threshold).astype(np.uint8) * 255
 
-# ==========================================
-# Local Otsu Thresholding
-# ==========================================
+    # ==========================================
+    # Morphological Opening
+    # ==========================================
 
-threshold = otsus_method(img)
-binary_image = (img > threshold).astype(np.uint8) * 255
+    kernel = np.array([
+        [1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1],
+        [1, 1, 1, 1, 1, 1, 1]
+    ], dtype=np.uint8)
 
-# ==========================================
-# Morphological Opening
-# ==========================================
+    mask = cv.morphologyEx(binary_image, cv.MORPH_CLOSE, kernel)
 
-kernel = np.array([
-    [1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1],
-    [1, 1, 1, 1, 1, 1, 1]
-], dtype=np.uint8)
+    # ==========================================
+    # Gaussian High Pass Filter
+    # ==========================================
 
-mask = cv.morphologyEx(binary_image, cv.MORPH_CLOSE, kernel)
+    hp_filtered_img = gaussian_hp(img)
+    hp8bit = hp_filtered_img.astype(np.uint8)
 
-# ==========================================
-# Gaussian High Pass Filter
-# ==========================================
+    # ==========================================
+    # Combine Two Filters 
+    # ==========================================
 
-hp_filtered_img = gaussian_hp(img)
-hp8bit = hp_filtered_img.astype(np.uint8)
+    combined = cv.bitwise_or(hp8bit, canny)
 
-# ==========================================
-# Combine Two Filters 
-# ==========================================
+    
+    # ==========================================
+    # Save Results
+    # ==========================================
 
-combined = cv.bitwise_or(hp8bit, canny)
+    fig, axes = plt.subplots(2, 3, figsize=(12, 8))
 
-# ==========================================
-# Display Results
-# ==========================================
+    axes[0, 0].imshow(img, cmap='gray')
+    axes[0, 0].set_title("Original Image")
+    axes[0, 1].imshow(canny, cmap='gray')
+    axes[0, 1].set_title("Edge Detected Image")
+    axes[0, 2].imshow(mask, cmap='gray')
+    axes[0, 2].set_title("Filled in Regions")
+    axes[1, 0].imshow(hp_filtered_img, cmap='gray')
+    axes[1, 0].set_title("High Pass Filtered Image")
+    axes[1, 1].imshow(combined, cmap='gray')
+    axes[1, 1].set_title("Combined Image")
 
-plt.subplot(2, 3, 1)
-plt.imshow(img, cmap='gray')
-plt.axis('off')
-plt.title("Original Image")
-plt.subplot(2, 3, 2)
-plt.imshow(canny, cmap='gray')
-plt.axis('off')
-plt.title("Edge Detected Image")
-plt.subplot(2, 3, 3)
-plt.imshow(mask, cmap='gray')
-plt.axis('off')
-plt.title("Filled in Regions")
-# Test to try and get bottom of bumper
-plt.subplot(2, 3, 4)
-plt.imshow(hp_filtered_img, cmap='gray')
-plt.axis('off')
-plt.title("High Pass Filtered Image")
-plt.subplot(2, 3, 5)
-plt.imshow(combined, cmap='gray')
-plt.axis('off')
-plt.title("Combined Image")
+    # Hide unused subplot
+    axes[1, 2].axis('off')
 
-plt.show()
+    for ax in axes.flat:
+        ax.axis('off')
 
-# Save image if neccesary
-#plt.savefig("test.png")
+
+    #plt.show()
+
+    # Save image if neccesary
+    #plt.savefig("test.png")
+    return fig
+
+
+image_paths = glob.glob("cars/front view/*.JPG")
+
+# Process each image
+for image_path in image_paths:
+
+    # Load image
+    img = cv.imread(image_path, cv.IMREAD_GRAYSCALE)
+
+    if img is None:
+        print("Could not load:", image_path)
+        continue
+
+    processed = process_img(img)
+
+    filename = os.path.basename(image_path)
+    processed.savefig(f"cars/front_view_processed/{filename[:-4]}_results.JPG",        
+        dpi=300,
+        bbox_inches="tight"
+    )
+
+    plt.close(processed)
