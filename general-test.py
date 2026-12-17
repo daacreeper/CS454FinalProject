@@ -333,5 +333,5 @@ plt.imshow(combined, cmap='gray')
 plt.axis('off')
 plt.title("Combined Image")
 
-plt.savefig('test.png')
+#0t.savefig('test.png')
 plt.show()
