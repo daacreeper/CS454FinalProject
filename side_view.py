@@ -54,6 +54,7 @@ def canny(blur):
                     stack.append((i, j))
     return edges
 
+# Reducing image size
 def outline_car(image):
     original = image[::2, ::2]
     gray = original.mean(axis=2)
@@ -80,6 +81,7 @@ if __name__ == "__main__":
     image = cv2.imread(str(photo)) if photo.is_file() else None
     if image is None:
         raise SystemExit("Image not found.")
+    
     result = outline_car(image)
     output = folder / "compact_results"
     output.mkdir(exist_ok=True)
